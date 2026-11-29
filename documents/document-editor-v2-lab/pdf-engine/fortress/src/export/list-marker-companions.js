@@ -1,6 +1,6 @@
-import { PDFDocument } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
-import { getPageContentStreams } from '../core/document-model.js?release=2026-11-29-pdf-integrity-r2';
-import { extractSourceRunsFromStreams } from '../mapping/source-mapper.js?release=2026-11-29-pdf-integrity-r2';
+import { PDFDocument } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
+import { getPageContentStreams } from '../core/document-model.js?release=2026-11-29-pdf-integrity-r3';
+import { extractSourceRunsFromStreams } from '../mapping/source-mapper.js?release=2026-11-29-pdf-integrity-r3';
 
 const MARKER_RE=/^(?:[•●◦▪‣⁃·]|(?:\d{1,3}|[A-Za-z])[.)])$/u;
 

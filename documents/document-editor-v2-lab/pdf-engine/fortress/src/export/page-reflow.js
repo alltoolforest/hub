@@ -1,9 +1,9 @@
-import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity-r2';
+import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity-r3';
 import {validateGraphicsFlow} from './graphics-flow-guard.js?release=2026-11-03-upward-flow';
-import { PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
-import { cascadeOverflowIntoExistingPages,snapLiveBoundary } from './cascade-page-flow.js?release=2026-11-29-pdf-integrity-r2';
+import { PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
+import { cascadeOverflowIntoExistingPages,snapLiveBoundary } from './cascade-page-flow.js?release=2026-11-29-pdf-integrity-r3';
 import { loadPdfjs } from '../rendering/pdfjs.js';
-import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity-r2';
+import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity-r3';
 
 function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
 

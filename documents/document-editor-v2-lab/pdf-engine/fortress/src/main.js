@@ -1,18 +1,18 @@
 import {mapFlowRectangle} from './export/flow-map.js';
 import {sourceDigest, nativeDraft, validateNativeDraft} from './workspace/native-draft.js';
-import { loadPdfForEditing } from './core/pdf-loader.js?release=2026-11-29-pdf-integrity-r2';
-import { DocumentModel, getPageContentStreams } from './core/document-model.js?release=2026-11-29-pdf-integrity-r2';
-import { applyDocumentSafety } from './core/classifier.js?release=2026-11-29-pdf-integrity-r2';
+import { loadPdfForEditing } from './core/pdf-loader.js?release=2026-11-29-pdf-integrity-r3';
+import { DocumentModel, getPageContentStreams } from './core/document-model.js?release=2026-11-29-pdf-integrity-r3';
+import { applyDocumentSafety } from './core/classifier.js?release=2026-11-29-pdf-integrity-r3';
 import { PdfRenderer, configurePdfWorker } from './rendering/renderer.js';
 import { extractVisualText } from './rendering/text-layer.js';
 import { buildLogicalBlocks } from './text/text-blocks.js';
-import { mapBlocksToSources } from './mapping/source-mapper.js?release=2026-11-29-pdf-integrity-r2';
+import { mapBlocksToSources } from './mapping/source-mapper.js?release=2026-11-29-pdf-integrity-r3';
 import { pdfRectToScreen, screenPointToPdf } from './utils/coordinates.js';
 import { InlineEditor } from './editing/inline-editor.js';
 import { createEditTransaction, createInsertTransaction } from './editing/edit-transaction.js';
 import { History } from './editing/history.js';
 import { ViewportController } from './mobile/viewport-controller.js';
-import { exportEditedPdf } from './export/exporter.js?release=2026-11-29-pdf-integrity-r2';
+import { exportEditedPdf } from './export/exporter.js?release=2026-11-29-pdf-integrity-r3';
 import { planInsertionReflow } from './layout/reflow-planner.js';
 import { replanDependentInsertions } from './dependent-insert-replan.js';
 

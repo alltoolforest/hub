@@ -1,10 +1,10 @@
-import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity-r2';
+import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity-r3';
 import {rasterFlowProfile} from '../layout/raster-flow.js';
-import {attachFlowAnnotations} from './annotation-flow.js?release=2026-11-29-pdf-integrity-r2';
+import {attachFlowAnnotations} from './annotation-flow.js?release=2026-11-29-pdf-integrity-r3';
 import {validateGraphicsFlow,collectGraphicsBounds} from './graphics-flow-guard.js?release=2026-11-03-upward-flow';
 import {loadPdfjs} from '../rendering/pdfjs.js';
-import { PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
-import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity-r2';
+import { PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
+import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity-r3';
 import { normalizeKeepGroups, snapBoundaryToKeepGroup, partitionKeepGroups, placeIncomingKeepGroups } from '../layout/section-pagination.js';
 
 const ANN0TS=PDFName.of('Annots');

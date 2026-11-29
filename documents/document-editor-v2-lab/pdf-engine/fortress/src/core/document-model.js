@@ -1,6 +1,6 @@
-import { PDFName, PDFArray, PDFDict, PDFRawStream, PDFRef, decodePDFRawStream } from './pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
-import { inspectFontResource } from '../fonts/font-inspector.js?release=2026-11-29-pdf-integrity-r2';
-import {inspectFormWidgets} from './form-protection.js?release=2026-11-29-pdf-integrity-r2';
+import { PDFName, PDFArray, PDFDict, PDFRawStream, PDFRef, decodePDFRawStream } from './pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
+import { inspectFontResource } from '../fonts/font-inspector.js?release=2026-11-29-pdf-integrity-r3';
+import {inspectFormWidgets} from './form-protection.js?release=2026-11-29-pdf-integrity-r3';
 
 function key(ref){return ref?.toString?.() ?? String(ref);}
 function contentsRefs(page){

@@ -1,4 +1,4 @@
-import {PDFName,PDFDict} from '../fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
+import {PDFName,PDFDict} from '../fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
 
 // Invisible OCR glyphs have no visible outline. ToUnicode carries the original
 // Unicode scalar (including surrogate pairs), independent of installed fonts.

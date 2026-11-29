@@ -1,24 +1,24 @@
-import {importPdfModule} from '../module-loader.js?release=2026-11-29-pdf-integrity-r2';
-import {preparePdf} from '../pdf-unlock.js?release=2026-11-29-pdf-integrity-r2';
-import {pdfSearch} from '../pdf-search.js?release=2026-11-29-pdf-integrity-r2';
+import {importPdfModule} from '../module-loader.js?release=2026-11-29-pdf-integrity-r3';
+import {preparePdf} from '../pdf-unlock.js?release=2026-11-29-pdf-integrity-r3';
+import {pdfSearch} from '../pdf-search.js?release=2026-11-29-pdf-integrity-r3';
 import {pdfOcrSearch} from '../pdf-ocr-search.js';
-import {createPdfObjectTools} from '../pdf-objects.js?release=2026-11-29-pdf-integrity-r2';
+import {createPdfObjectTools} from '../pdf-objects.js?release=2026-11-29-pdf-integrity-r3';
 import {pdfConversionPanel} from '../pdf-conversion.js';
 import {pdfOperationQueue} from '../pdf-operations.js';
-import {verifyFormPreservation} from '../../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/form-protection.js?release=2026-11-29-pdf-integrity-r2';
+import {verifyFormPreservation} from '../../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/form-protection.js?release=2026-11-29-pdf-integrity-r3';
 // Adapter for the isolated native/OCR engine. The public Edit PDF is untouched.
 const base = new URL('../../../../documents/document-editor-v2-lab/pdf-engine/', import.meta.url);
 export async function open(file, format, recovery=null) {
   if(format !== 'pdf')throw new Error('Unsupported PDF format.');
   const prepared=await preparePdf(file,{recovery});file=prepared.file;
   // Resolve the shared native module before its hybrid static importer.
-  const main = await importPdfModule(new URL('fortress/src/main.js?release=2026-11-29-pdf-integrity-r2',base));
+  const main = await importPdfModule(new URL('fortress/src/main.js?release=2026-11-29-pdf-integrity-r3',base));
   const [hybrid,precision,anchors,smart] = await Promise.all([
-    importPdfModule(new URL('ocr/hybrid-editor.js?release=2026-11-29-pdf-integrity-r2',base)),
+    importPdfModule(new URL('ocr/hybrid-editor.js?release=2026-11-29-pdf-integrity-r3',base)),
     importPdfModule(new URL('fortress/src/font-size-precision.js',base)),importPdfModule(new URL('fortress/src/insert-anchor-bridge.js',base)),
-    importPdfModule(new URL('fortress/src/smart-line-insertion-v8.js?release=2026-11-29-pdf-integrity-r2',base))
+    importPdfModule(new URL('fortress/src/smart-line-insertion-v8.js?release=2026-11-29-pdf-integrity-r3',base))
   ]);
-  await main.configurePdfWorker(new URL('../../edit-pdf/fortress/vendor/pdf.worker.compat.mjs',base).href);
+  await main.configurePdfWorker(new URL('fortress/src/rendering/pdf-worker-entry.mjs?release=2026-11-29-pdf-integrity-r3',base).href);
   for(const path of ['fortress/src/styles.css','fortress/src/font-size-precision.css','ocr/styles.css']){
     const href=new URL(path,base).href;
     if(![...document.querySelectorAll('link[rel=stylesheet]')].some(link=>link.href===href)){

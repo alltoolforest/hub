@@ -1,5 +1,5 @@
-import {PDFName,PDFDict,PDFRawStream} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
-import {getPageContentStreams,replacePageContentStream} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/document-model.js?release=2026-11-29-pdf-integrity-r2';
+import {PDFName,PDFDict,PDFRawStream} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
+import {getPageContentStreams,replacePageContentStream} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/document-model.js?release=2026-11-29-pdf-integrity-r3';
 import {parseContentStream} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/parser/content-stream-parser.js';
 import {rewriteByteRanges} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/mutation/content-stream-editor.js';
 import {multiply,invert,IDENTITY} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/utils/matrices.js';

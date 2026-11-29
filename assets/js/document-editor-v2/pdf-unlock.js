@@ -1,4 +1,4 @@
-import {PDFDocument} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
+import {PDFDocument} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
 import {sourceDigest} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/workspace/native-draft.js';
 const limit=60*1024*1024;
 export function decryptPdf(bytes,password){

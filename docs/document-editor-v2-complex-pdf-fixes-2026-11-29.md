@@ -14,7 +14,7 @@ The supplied eight-page `Document_Editor_Complex_Manual_Test.pdf` exposed defect
 | Removing an isolated heading moved two-column text | Repeated aligned column lanes prevent unsafe upward compaction; the heading is removed while the columns retain their positions. |
 | OCR could be clicked before the scan was ready, and restoring a draft could leave controls disabled | OCR/Add text wait for rendering to finish; draft locks refresh control state on success and failure. Recognition and confidence behavior are unchanged. |
 
-Entry points and affected module imports use release `2026-11-29-pdf-integrity-r2` to avoid mixing cached versions.
+Entry points and affected module imports use release `2026-11-29-pdf-integrity-r3` to avoid mixing cached versions.
 
 ## Local validation
 
@@ -37,3 +37,31 @@ Initial public testing also hit intermittent loading failures: the first ten-PDF
 Public TXT/DOCX/XLSX/CSV and the phone delivery simulation passed with the required test-network proxy. Earlier test attempts without that proxy failed navigation; one proxied TXT run timed out before opening and passed on rerun. These transport/loading failures do not establish a root cause or a fix in the production loader. Final r2 public results will be recorded below. Freeze remains held while public loading reliability and physical-device acceptance remain unresolved.
 
 Existing PDF form values and controls are preserved; **filling PDF fields is unavailable** and the interface now says so explicitly. This was previously an overstated capability, not a passing feature. Physical iPhone saving remains unverified; browser simulation is not device acceptance. These boundaries remain part of freeze review. This report does not declare the tool frozen or certify arbitrary PDFs.
+
+## R2 verification and decision
+
+Runtime release: [77448b60a49c798f4fc73d6136ed1c546477d3e0](https://github.com/alltoolforest/hub/commit/77448b60a49c798f4fc73d6136ed1c546477d3e0). [GitHub Pages deployment](https://github.com/alltoolforest/hub/actions/runs/46280180636) succeeded. All **35 changed runtime resources** matched the final tested files byte for byte; warm reload used `2026-11-29-pdf-integrity-r2`. A preliminary byte check begun before deployment finished saw the preceding release; the post-deployment check passed.
+
+Final local checks: **172/172 unit tests**, **all nine PDF/OCR scripts**, **10 supported complex-PDF cases at each width in fresh pages**, mixed native/scan flow and replacement at both widths passed. Other engine implementations and frozen tools remain untouched; their preservation checks described above remain applicable.
+
+Public r2 targeted runs covered cold paragraph growth, columns, table cells, OCR and overflow:
+
+| Public run | Result |
+| --- | --- |
+| Desktop five-case run | 4 passed, 1 failed: table history/export hit a compatibility-worker import failure |
+| Phone five-case run | 3 passed, 2 failed: table redo output lacked the revised label while worker requests failed; OCR case never opened the document |
+| Isolated desktop table retest | Passed, including edit, quantity growth, Undo/Redo, recovery and export |
+| Isolated phone table retest | Passed with the same assertions |
+| Isolated phone OCR retest | Passed: code correction, searchable export and recovery |
+
+Thus each targeted editing workflow passed a public run, but **a single clean combined public run was not established**. Retests do not erase failed attempts or establish their root cause. In particular, the phone table mismatch is recorded as an output failure; its causal relationship to failed worker requests is not proved. The PDF loader/worker was not changed speculatively on that evidence. An unrelated PDF Compressor workflow also failed during test-dependency installation; it did not test the compressor product, and this change did not modify its files or workflow.
+
+**Decision: confirmed editing fixes are deployed; freeze remains on hold.** Public loading/history reliability still needs a diagnosed resolution and a clean combined run. Physical iPhone save acceptance is also outstanding. Do not label the tool FROZEN or treat field filling as an accepted feature.
+
+## R3 worker-loading remediation
+
+The frozen compatibility worker imports its own compatibility module before dynamically importing the raw worker. Document Editor already loads an identical local compatibility module (byte comparison verified). R3 gives Document Editor a local bootstrap that uses that local compatibility module and its existing bounded transport-retry helper for the unchanged, pinned raw worker. The frozen bootstrap and all vendor files remain unchanged. Syntax/evaluation failures are not retried; editing/export operations are not replayed. Legacy Safari/iOS build selection remains unchanged.
+
+A new browser regression blocks both frozen compatibility routes and aborts the first two raw-worker requests. It passed: a retry URL was used, no blocked frozen compatibility route was requested, and editing, validated export, reload and draft recovery retained the changed text. This verifies recovery from those injected transport failures; it is not a guarantee of arbitrary network availability.
+
+R3 local validation includes 172 passing unit tests, all nine PDF/OCR scripts and a clean 39/39 ten-PDF corpus. Final supplied-PDF and public verification results follow when completed. The earlier failed attempts above remain part of the record.
