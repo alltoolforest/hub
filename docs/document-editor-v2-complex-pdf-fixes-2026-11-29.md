@@ -20,7 +20,7 @@ Entry points and affected module imports use release `2026-11-29-pdf-integrity-r
 
 - Document Editor unit suite: **173 passed, zero failed or skipped**, including ten new revision/xref, cell-boundary, page-reference and carry-order tests.
 - All nine existing PDF/OCR regression scripts passed. The OCR draft regression was additionally extended to assert controls are re-enabled after successful and failed restoration, then passed again.
-- Exact supplied PDF at **1280px and 390px**: **10 supported cases passed at each width; zero failures**, both in reused-session testing and the final fresh-page-per-case run. An eleventh case records the form-filling scope limitation, not a feature pass. Cases cover unchanged export, growth, Enter, deletion/upward flow, column safety, table edits, links/captions, image resizing, OCR correction/searchable export and pagination, with Undo/Redo/recovery where applicable.
+- Exact supplied PDF at **1280px and 390px**: **10 supported cases passed at each width; zero failures**, in reused-session and fresh-page testing before the final self-contained worker packaging. The R4 exact-PDF rerun was interrupted and is not counted as a completed pass. An eleventh case records the form-filling scope limitation, not a feature pass. Cases cover unchanged export, growth, Enter, deletion/upward flow, column safety, table edits, links/captions, image resizing, OCR correction/searchable export and pagination, with Undo/Redo/recovery where applicable.
 - Independent PyMuPDF/pypdf inspection checks edited exports without repair, expected text order, page/bookmark destinations, fields, links and protected content.
 - Ten-PDF corpus: first run **38 passed, one failed** at PDF06 OCR after no-edit export. This diagnosed the draft-restore toolbar defect above. After the fix, PDF06 passed **3/3** (open, unchanged export, live OCR). The first failure is retained in the evidence rather than counted as a pass.
 - TXT, DOCX, XLSX and CSV editing/export passed; delivery simulation and download retry bytes passed at phone width.
@@ -34,7 +34,7 @@ The first deployment (`b38519b0456962c315820d73ec8d487a7e1ca63f`) succeeded and 
 
 Initial public testing also hit intermittent loading failures: the first ten-PDF run recorded 35 passes and one failed open (PDF03, so its remaining three checks did not run); a rerun recorded 37 passes and two recovery failures (PDF01/PDF05). The latter reported failure to import the existing compatibility worker. Reused-session exact-PDF runs passed their first three cases at both widths, then hit the same worker failure and consequent unavailable-session failures; they were stopped. A fresh-page retest additionally caught the diagnosed growth refusal, now fixed. These failed attempts are retained and are not counted as passes.
 
-Public TXT/DOCX/XLSX/CSV and the phone delivery simulation passed with the required test-network proxy. Earlier test attempts without that proxy failed navigation; one proxied TXT run timed out before opening and passed on rerun. These transport/loading failures do not establish a root cause or a fix in the production loader. Final r2 public results will be recorded below. Freeze remains held while public loading reliability and physical-device acceptance remain unresolved.
+Public TXT/DOCX/XLSX/CSV and the phone delivery simulation passed with the required test-network proxy. Earlier test attempts without that proxy failed navigation; one proxied TXT run timed out before opening and passed on rerun. These transport/loading failures do not establish a root cause or a fix in the production loader. R2 results are recorded below; the final R4 verification supersedes the R2 decision. Freeze remains held while public loading reliability and physical-device acceptance remain unresolved.
 
 Existing PDF form values and controls are preserved; **filling PDF fields is unavailable** and the interface now says so explicitly. This was previously an overstated capability, not a passing feature. Physical iPhone saving remains unverified; browser simulation is not device acceptance. These boundaries remain part of freeze review. This report does not declare the tool frozen or certify arbitrary PDFs.
 
@@ -79,3 +79,28 @@ The R4 change is preserved in a review branch with a dedicated Ubuntu 24.04 regr
 The first candidate workflow's green status masked two script failures because its default shell did not propagate pipeline exit codes through `tee`. The geometry script lacked NumPy; the style script lacked the Nimbus Sans font package. The actual unit log recorded 173 passes and zero failures, and the corpus recorded 39 passes and zero failures; those results stand. The initial workflow status is not evidence that all nine scripts passed in CI.
 
 The corrected workflow explicitly uses Bash with pipeline failure propagation and installs the missing pinned NumPy dependency and URW fonts. Product assertions and runtime files are unchanged by this correction. Final verification uses the corrected run rather than the earlier green badge.
+
+## Final R4 verification — corrected workflow
+
+Runtime release: **2026-11-29-pdf-integrity-r4**, merged through [PR 252](https://github.com/alltoolforest/hub/pull/252) in [f2cb9ed54f7dc4981870b283ebfa2089fde739fb](https://github.com/alltoolforest/hub/commit/f2cb9ed54f7dc4981870b283ebfa2089fde739fb). The CI-only correction is [b6ba58cc28c2655509609b86a6557379abcdaaf8](https://github.com/alltoolforest/hub/commit/b6ba58cc28c2655509609b86a6557379abcdaaf8); it did not change runtime code.
+
+The authoritative [corrected regression run](https://github.com/alltoolforest/hub/actions/runs/46283270195) completed successfully. Its logs confirm Bash ran with `-e -o pipefail`, **173 unit passes, zero failures**, no uncaught assertion/dependency errors, and successful completion of all nine PDF/OCR scripts. [GitHub Pages deployment](https://github.com/alltoolforest/hub/actions/runs/46283270340) also succeeded.
+
+| Final check | Result |
+| --- | --- |
+| Unit suite | 173 passed; zero failures or skips |
+| PDF/OCR scripts | All nine passed with failure propagation enabled |
+| Ten-PDF corpus against candidate source | 39/39 checks passed |
+| Ten-PDF corpus against deployed site | 39/39 checks passed |
+| Other document engines | TXT, DOCX, XLSX and CSV editing/export passed against candidate and deployed site |
+| Phone delivery simulation | Fresh-tap sharing and fallback download bytes passed for all four other formats, locally in CI and publicly |
+| Worker fault injection | Two interrupted raw-worker downloads recovered; no frozen compatibility route or separate worker compatibility fetch was needed; edited text survived export/reload/recovery |
+| Replacement and zoom | Desktop and phone-width regressions passed |
+| Word continuations | Unequal paragraph editing and 24-cell table integrity, Undo/Redo and export passed |
+| Mixed native/scan flow | Raster bands, images, hyperlink, native text and searchable OCR text retained |
+| Deployment byte verification | All 139 runtime JavaScript/module/entry files checked matched the repository byte for byte |
+| Source isolation | All 44 changed files are within Document Editor runtime/tests/audit and its dedicated CI workflow; other engine implementation files and frozen vendor files are unchanged |
+
+The supplied eight-page fixture is `Document_Editor_Complex_Manual_Test.pdf`, SHA-256 `eefbf02018c9634f01d124a7859b3efb259bc6fc446023d8911931520137978e`. Its ten supported cases passed at both widths before the final worker packaging change. Its final R4 rerun could not be completed after the execution workspace became unavailable. That interrupted run is not promoted to a pass, and the separate ten-PDF CI corpus is not presented as the same fixture.
+
+**Final status: CONFIRMED FIXES DEPLOYED; AUTOMATED CI/PUBLIC GATES PASSED; READY FOR FINAL MANUAL ACCEPTANCE; NOT FROZEN.** The remaining acceptance checks are the complete final rerun of the exact supplied PDF when execution is available and physical iPhone saving. Feature development remains stopped. Form values are preserved; field filling remains unavailable. This decision supersedes the earlier R2/R3 loading hold while retaining their failed attempts as evidence.
