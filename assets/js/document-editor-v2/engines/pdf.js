@@ -1,22 +1,22 @@
-import {importPdfModule} from '../module-loader.js?release=2026-11-26-load-recovery';
-import {preparePdf} from '../pdf-unlock.js';
-import {pdfSearch} from '../pdf-search.js?release=2026-11-13-layout-deletion';
+import {importPdfModule} from '../module-loader.js?release=2026-11-29-pdf-integrity';
+import {preparePdf} from '../pdf-unlock.js?release=2026-11-29-pdf-integrity';
+import {pdfSearch} from '../pdf-search.js?release=2026-11-29-pdf-integrity';
 import {pdfOcrSearch} from '../pdf-ocr-search.js';
-import {createPdfObjectTools} from '../pdf-objects.js?release=2026-11-13-layout-deletion';
+import {createPdfObjectTools} from '../pdf-objects.js?release=2026-11-29-pdf-integrity';
 import {pdfConversionPanel} from '../pdf-conversion.js';
 import {pdfOperationQueue} from '../pdf-operations.js';
-import {verifyFormPreservation} from '../../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/form-protection.js';
+import {verifyFormPreservation} from '../../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/form-protection.js?release=2026-11-29-pdf-integrity';
 // Adapter for the isolated native/OCR engine. The public Edit PDF is untouched.
 const base = new URL('../../../../documents/document-editor-v2-lab/pdf-engine/', import.meta.url);
 export async function open(file, format, recovery=null) {
   if(format !== 'pdf')throw new Error('Unsupported PDF format.');
   const prepared=await preparePdf(file,{recovery});file=prepared.file;
   // Resolve the shared native module before its hybrid static importer.
-  const main = await importPdfModule(new URL('fortress/src/main.js?release=2026-11-26-load-recovery',base));
+  const main = await importPdfModule(new URL('fortress/src/main.js?release=2026-11-29-pdf-integrity',base));
   const [hybrid,precision,anchors,smart] = await Promise.all([
-    importPdfModule(new URL('ocr/hybrid-editor.js?release=2026-11-26-load-recovery',base)),
+    importPdfModule(new URL('ocr/hybrid-editor.js?release=2026-11-29-pdf-integrity',base)),
     importPdfModule(new URL('fortress/src/font-size-precision.js',base)),importPdfModule(new URL('fortress/src/insert-anchor-bridge.js',base)),
-    importPdfModule(new URL('fortress/src/smart-line-insertion-v8.js?release=2026-11-13-layout-deletion',base))
+    importPdfModule(new URL('fortress/src/smart-line-insertion-v8.js?release=2026-11-29-pdf-integrity',base))
   ]);
   await main.configurePdfWorker(new URL('../../edit-pdf/fortress/vendor/pdf.worker.compat.mjs',base).href);
   for(const path of ['fortress/src/styles.css','fortress/src/font-size-precision.css','ocr/styles.css']){
@@ -45,7 +45,7 @@ export async function open(file, format, recovery=null) {
       await editor.open(file,draft?.state);
       if(editor.getState().flags?.hasAcroForm){
         const note=document.createElement('p');note.className='notice';
-        note.textContent='This PDF contains form fields. Whole form widgets can follow verified text flow. Field values and appearances are checked before export; edits crossing a widget or uncertain form structures remain protected.';
+        note.textContent='This PDF contains form fields. Filling fields is not available in this version; existing values are preserved. Whole form widgets can follow verified text flow. Field values and appearances are checked before export; edits crossing a widget or uncertain form structures remain protected.';
         shell.prepend(note);
       }
       // The shared workspace owns these actions, including OCR history.

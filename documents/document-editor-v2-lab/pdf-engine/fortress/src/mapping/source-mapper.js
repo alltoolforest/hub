@@ -1,9 +1,9 @@
 import { parseContentStream } from '../parser/content-stream-parser.js';
 import { interpretTextRuns } from '../text/text-state.js';
 import { mappingConfidence, DIRECT_EDIT_THRESHOLD } from './confidence.js';
-import { inspectFontResource, inspectFontResourceFromResources } from '../fonts/font-inspector.js';
+import { inspectFontResource, inspectFontResourceFromResources } from '../fonts/font-inspector.js?release=2026-11-29-pdf-integrity';
 import { classifyFontSupport } from '../fonts/font-support.js';
-import { PDFName, PDFDict, PDFArray, PDFRawStream, PDFRef, decodePDFRawStream } from '../core/pdf-lib.js';
+import { PDFName, PDFDict, PDFArray, PDFRawStream, PDFRef, decodePDFRawStream } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity';
 import { IDENTITY, multiply, applyToPoint } from '../utils/matrices.js';
 
 const norm=(s)=>String(s||'').replace(/\s+/g,' ').trim();

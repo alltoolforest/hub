@@ -1,6 +1,6 @@
 import {
   PDFName, PDFDict, PDFArray, PDFRawStream, decodePDFRawStream,
-} from '../core/pdf-lib.js';
+} from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity';
 import { buildEncodingTable } from './simple-encoding.js';
 import { parseToUnicodeCMap } from './tounicode-parser.js';
 import { classifyFontSupport } from './font-support.js';

@@ -1,10 +1,10 @@
 import {assertObjectLayout} from './pdf-object-layout.js?release=2026-11-03-upward-flow';
-import {imagesIn,applyImageChanges} from './pdf-image-objects.js';
-import {PDFDocument,PDFName,PDFArray,PDFDict,PDFString} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/pdf-lib.js';
+import {imagesIn,applyImageChanges} from './pdf-image-objects.js?release=2026-11-29-pdf-integrity';
+import {PDFDocument,PDFName,PDFArray,PDFDict,PDFString} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity';
 import {PdfRenderer} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/rendering/renderer.js';
 import {sourceDigest} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/workspace/native-draft.js';
-import {detectDocumentFlags} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/document-model.js';
-import {formRegionSafe,verifyFormPreservation} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/form-protection.js';
+import {detectDocumentFlags} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/document-model.js?release=2026-11-29-pdf-integrity';
+import {formRegionSafe,verifyFormPreservation} from '../../../documents/document-editor-v2-lab/pdf-engine/fortress/src/core/form-protection.js?release=2026-11-29-pdf-integrity';
 
 const clone=value=>structuredClone(value);
 function safeUrl(value){

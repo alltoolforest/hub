@@ -1,13 +1,14 @@
+import {verifiedCellWidths} from '../editing/table-cell-space.js?release=2026-11-29-pdf-integrity';
 import {paginateInsertedLayout,insertContinuationPages} from './paragraph-pagination.js';
-import { PDFDocument, StandardFonts, degrees, rgb } from '../core/pdf-lib.js';
-import { getPageContentStreams, replacePageContentStream, getPageFormXObjectStream, replacePageFormXObjectStream } from '../core/document-model.js';
+import { PDFDocument, StandardFonts, degrees, rgb } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity';
+import { getPageContentStreams, replacePageContentStream, getPageFormXObjectStream, replacePageFormXObjectStream } from '../core/document-model.js?release=2026-11-29-pdf-integrity';
 import { rewriteByteRanges } from '../mutation/content-stream-editor.js';
 import { buildReplacementForSourceLine, buildNeutralizerForSourceRun } from '../mutation/text-operator-rewriter.js';
-import { validateReplacementLayout } from '../editing/collision-detector.js';
-import { validateRoundTrip } from './roundtrip-validator.js';
-import { applyVerticalRegionReflow } from './page-reflow.js?release=2026-11-03-upward-flow';
-import {detectDocumentFlags} from '../core/document-model.js';
-import {formRegionSafe} from '../core/form-protection.js';
+import { validateReplacementLayout } from '../editing/collision-detector.js?release=2026-11-29-pdf-integrity';
+import { validateRoundTrip } from './roundtrip-validator.js?release=2026-11-29-pdf-integrity';
+import { applyVerticalRegionReflow } from './page-reflow.js?release=2026-11-29-pdf-integrity';
+import {detectDocumentFlags} from '../core/document-model.js?release=2026-11-29-pdf-integrity';
+import {formRegionSafe} from '../core/form-protection.js?release=2026-11-29-pdf-integrity';
 
 function guardFormRegion(doc,pageIndex,bounds){
   if(!formRegionSafe(detectDocumentFlags(doc),pageIndex,bounds))throw Object.assign(new Error('This edit overlaps a protected PDF form field or an unverified form area.'),{code:'PDF_FORM_REGION_PROTECTED'});
@@ -215,11 +216,11 @@ function neutralizeSourceLines(byStream,tx,sourceLines){
   }
 }
 
-function planDirectReplacement(block,replacementUnicode){
+function planDirectReplacement(block,replacementUnicode,layoutOptions){
   const outputLines=String(replacementUnicode).split('\n');
   const sourceLines=block.sourceLines||[];
   if(outputLines.length>sourceLines.length)return {success:false,reason:'TEXT_OVERFLOW'};
-  const layout=validateReplacementLayout(block,replacementUnicode);
+  const layout=validateReplacementLayout(block,replacementUnicode,layoutOptions);
   if(!layout.ok)return {success:false,reason:layout.reason,layout};
   const replacements=[];
   for(let lineIndex=0;lineIndex<sourceLines.length;lineIndex++){
@@ -248,7 +249,7 @@ export async function exportEditedPdf(originalBytes,transactions,{validate=true,
   const warnings=[];
   const reconstructions=[];
   const insertionsByPage=new Map();
-  const fontCache=new Map();
+  const fontCache=new Map(),cellSpaceCache=new Map();
   const reflowMetrics=[];
   const overflowCounts=new Map();
 
@@ -282,7 +283,11 @@ export async function exportEditedPdf(originalBytes,transactions,{validate=true,
 
     let usedDirect=false;
     if(block.tier==='DIRECT_EDIT'&&!tx.styleChanged){
-      const direct=planDirectReplacement(block,tx.replacementUnicode);
+      let direct=planDirectReplacement(block,tx.replacementUnicode);
+      if(!direct.success&&direct.reason==='LAYOUT_COLLISION'){
+        const availableWidths=await verifiedCellWidths(originalBytes,tx.pageIndex,block,cellSpaceCache);
+        if(availableWidths)direct=planDirectReplacement(block,tx.replacementUnicode,{availableWidths});
+      }
       tx.layoutValidation=direct.layout||null;
       if(direct.success){
         for(const [index,r] of direct.replacements.entries()){

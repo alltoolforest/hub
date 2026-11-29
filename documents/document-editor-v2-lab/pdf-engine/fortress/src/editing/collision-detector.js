@@ -23,7 +23,7 @@ function fallbackGrowth(original,replacement){
  * to the visual line width so PDF text-space scaling does not create false
  * comparisons. Character growth is retained only as a conservative fallback.
  */
-export function validateReplacementLayout(block,newText,{maxGrowth=1.45,maxVisualOverflow=1.12}={}){
+export function validateReplacementLayout(block,newText,{maxGrowth=1.45,maxVisualOverflow=1.12,availableWidths=null}={}){
   const lines=String(newText).split('\n');
   const sourceLineCount=Math.max(1,block?.sourceLines?.length||block?.lines?.length||1);
   if(lines.length>sourceLineCount){
@@ -47,7 +47,8 @@ export function validateReplacementLayout(block,newText,{maxGrowth=1.45,maxVisua
     }
 
     if(Number.isFinite(estimatedWidth)){
-      if(estimatedWidth>visualWidth*maxVisualOverflow){
+      const permitted=Number.isFinite(availableWidths?.[lineIndex])?availableWidths[lineIndex]:visualWidth*maxVisualOverflow;
+      if(estimatedWidth>permitted){
         return {
           ok:false,
           reason:'LAYOUT_COLLISION',

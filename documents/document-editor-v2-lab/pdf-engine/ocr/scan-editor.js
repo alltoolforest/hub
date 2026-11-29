@@ -1,10 +1,10 @@
-import {addSearchableText} from './searchable-text.js';
+import {addSearchableText} from './searchable-text.js?release=2026-11-29-pdf-integrity';
 import {withPdfDocument} from '../fortress/src/rendering/with-document.js';
 import {sourceDigest} from '../fortress/src/workspace/native-draft.js';
 import {scanPageDraft,validateScanDraft} from './scan-draft.js';
 import { renderAddedText } from './added-text.js';
 import { patchPlacement } from './patch-placement.js';
-import { PDFDocument,degrees } from '../fortress/src/core/pdf-lib.js';
+import { PDFDocument,degrees } from '../fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity';
 import { loadPdfjs } from '../fortress/src/rendering/pdfjs.js';
 import { TesseractOcrProvider } from './tesseract-provider.js';
 import { assessFlatBackground,estimateTextColor,reconstructBackground } from './background-safety.js';
@@ -81,7 +81,7 @@ export function createScannedPdfEditor({container,onStatus=()=>{},onWarning=()=>
   if(!container)throw new Error('OCR editor container is required.');
   const emitChange=onChange;let batchChange=false;
   onChange=()=>{if(!batchChange)emitChange();};
-  let sourceBytes=null,sourceName='document.pdf',pdf=null,pageCount=0,pageIndex=0,destroyed=false,selectedTarget=null,granularity='word',ocrBusy=false;
+  let sourceBytes=null,sourceName='document.pdf',pdf=null,pageCount=0,pageIndex=0,destroyed=false,selectedTarget=null,rendering=false,granularity='word',ocrBusy=false;
   const pages=new Map();
   let draftSource=null,draftBusy=false,searchable=false;
   let placingText=false,pickerTargets=[];
@@ -179,7 +179,7 @@ export function createScannedPdfEditor({container,onStatus=()=>{},onWarning=()=>
   editbar.append(oldLabel,input,format,apply,remove,cancel);
   const stage=document.createElement('div');stage.className='ocr-stage';root.append(toolbar,status,searchPanel,picker,editbar,stage);container.replaceChildren(root);
 
-  function updateToolbar(){pageLabel.textContent=`Page ${pageIndex+1} of ${pageCount||1}`;prev.disabled=pageIndex<=0;next.disabled=pageIndex>=pageCount-1;save.disabled=![...pages.values()].some(p=>p.edited||(searchable&&p.words?.length));}
+  function updateToolbar(){run.disabled=rendering||ocrBusy||draftBusy||!pages.get(pageIndex)?.base;add.disabled=run.disabled;pageLabel.textContent=`Page ${pageIndex+1} of ${pageCount||1}`;prev.disabled=pageIndex<=0;next.disabled=pageIndex>=pageCount-1;save.disabled=![...pages.values()].some(p=>p.edited||(searchable&&p.words?.length));}
   function cancelEdit(){selectedTarget=null;placingText=false;root.classList.remove('ocr-placing');add.setAttribute('aria-pressed','false');editbar.hidden=true;format.hidden=true;input.value='';picker.value='';updateToolbar();}
   function revealEdit(){editbar.hidden=false;editbar.scrollIntoView?.({block:'nearest'});input.focus();input.select();}
   function selectTarget(target,state){
@@ -248,6 +248,8 @@ export function createScannedPdfEditor({container,onStatus=()=>{},onWarning=()=>
   }
 
   async function renderPage(index){
+    rendering=true;updateToolbar();
+    try{
     cancelEdit();await freezeOtherPages(index);stage.replaceChildren();pageIndex=index;updateToolbar();onStatus(`Rendering scanned page ${index+1}…`);
     const state=await hydrateState(index);
     findOcrMatches();
@@ -259,10 +261,11 @@ export function createScannedPdfEditor({container,onStatus=()=>{},onWarning=()=>
     });
     const memory=Math.round((state.renderPlan?.estimatedWorkingBytes||0)/1048576);
     onStatus(state.words?`${state.words.length} OCR words detected. ${granularity} editing active. Working canvas ~${memory} MB.`:`Scanned page ready at ${state.pixelWidth}×${state.pixelHeight}. Run OCR to detect editable text. Working canvas ~${memory} MB.`);
+    }finally{rendering=false;updateToolbar();}
   }
 
   async function runOcr({throwOnError=false}={}){
-    const state=pages.get(pageIndex);if(!state?.base||ocrBusy||draftBusy||destroyed)return;
+    const state=pages.get(pageIndex);if(destroyed)return;if(rendering||!state?.base){onStatus('Wait for the scanned page to finish loading, then run OCR.');return;}if(ocrBusy||draftBusy)return;
     if(selectedTarget||placingText){onWarning({code:'OCR_PENDING_EDIT',message:'Apply or cancel the current text edit first.'});return;}
     ocrBusy=true;run.disabled=true;add.disabled=true;run.textContent='Running OCR…';let pre=null;
     try{
@@ -368,10 +371,10 @@ export function createScannedPdfEditor({container,onStatus=()=>{},onWarning=()=>
     }catch(error){try{await task.destroy();}catch{}if(loadingTask===task)loadingTask=null;pdf=null;throw error;}
   }
   async function withDraftLock(operation){
-    if(destroyed||!pdf||draftBusy||ocrBusy||selectedTarget||placingText)
+    if(destroyed||!pdf||rendering||draftBusy||ocrBusy||selectedTarget||placingText)
       throw new Error('Finish the current scanned-page operation before saving or restoring a draft.');
     draftBusy=true;root.inert=true;
-    try{return await operation();}finally{draftBusy=false;root.inert=false;}
+    try{return await operation();}finally{draftBusy=false;root.inert=false;updateToolbar();}
   }
   async function snapshot(){
     return withDraftLock(async()=>{
@@ -409,7 +412,7 @@ export function createScannedPdfEditor({container,onStatus=()=>{},onWarning=()=>
       }catch(error){disposeStates(staged);throw error;}
     });
   }
-  function getState(){return {mode:'ocr-scan',busy:ocrBusy,hasPendingEdit:!!selectedTarget||placingText,pageIndex,pageCount,granularity,allowGroupedEditing,editedPages:[...pages.entries()].filter(([,s])=>s.edited).map(([i])=>i),editCount:[...pages.values()].reduce((n,s)=>n+s.edits.length+s.additionChanges+(searchable&&s.words?.length?1:0),0),renderPlans:[...pages.entries()].map(([i,s])=>({pageIndex:i,...s.renderPlan}))};}
+  function getState(){return {mode:'ocr-scan',busy:ocrBusy||rendering,hasPendingEdit:!!selectedTarget||placingText,pageIndex,pageCount,granularity,allowGroupedEditing,editedPages:[...pages.entries()].filter(([,s])=>s.edited).map(([i])=>i),editCount:[...pages.values()].reduce((n,s)=>n+s.edits.length+s.additionChanges+(searchable&&s.words?.length?1:0),0),renderPlans:[...pages.entries()].map(([i,s])=>({pageIndex:i,...s.renderPlan}))};}
   function textEntries(){
     const state=pages.get(pageIndex);
     return (state?.layout?.words||[]).map(target=>({id:JSON.stringify(target.bbox),text:target.text,pageIndex,protected:false}));

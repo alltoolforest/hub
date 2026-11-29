@@ -1,9 +1,10 @@
+import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity';
 import {mapFlowRectangle} from './flow-map.js';
 import {validateGraphicsFlow} from './graphics-flow-guard.js?release=2026-11-03-upward-flow';
-import { PDFDocument, PDFName } from '../core/pdf-lib.js';
+import { PDFDocument, PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity';
 import { loadPdfjs } from '../rendering/pdfjs.js';
-import { validateRoundTrip } from './roundtrip-validator.js';
-import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js';
+import { validateRoundTrip } from './roundtrip-validator.js?release=2026-11-29-pdf-integrity';
+import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity';
 
 const ANN0TS=PDFName.of('Annots');
 const SUBTYPE=PDFName.of('Subtype');
@@ -126,9 +127,17 @@ function inferGeometry(lines,tx,{width,height,preferredPitch=null}){
   if(!sourceWide){
     // Same-baseline columns are grouped into one visual row. Inspect their
     // separate text rectangles too, rather than treating that row as one lane.
-    const parts=downstream.flatMap(separatedLineParts);
-    const farRight=parts.filter(part=>part.left>width*.54&&part.right-part.left>width*.15),leftColumn=parts.filter(part=>part.left<width*.46&&part.right<width*.66);
-    if(farRight.length>=2&&leftColumn.length>=2)return {ok:false,reason:'MULTI_COLUMN_COMPACTION_UNSAFE'};
+    const pairs=[];
+    for(const row of downstream){
+      const parts=separatedLineParts(row);
+      for(let i=0;i<parts.length-1;i++){
+        const left=parts[i],right=parts[i+1];
+        if(right.left-left.right>=Math.max(36,width*.07)&&left.right-left.left>=20&&right.right-right.left>=20)pairs.push({left:left.left,right:right.left});
+      }
+    }
+    // Detect repeated lanes from their alignment, including a right column
+    // beginning just left of the page midpoint threshold used previously.
+    if(pairs.some((pair,i)=>pairs.some((other,j)=>i!==j&&Math.abs(pair.left-other.left)<=12&&Math.abs(pair.right-other.right)<=12)))return {ok:false,reason:'MULTI_COLUMN_COMPACTION_UNSAFE'};
   }
 
   const pad=Math.max(10,fontSize*.85),rightMargin=Math.max(18,width*.045);
@@ -239,7 +248,7 @@ async function compactOne(doc,tx,sequenceIndex,candidates){
   const links=validateLinks(annotations,g,height);if(!links.ok)return {applied:false,reason:links.reason};
   const donor=page; // Keep resources in this PDF context across successive row deletions.
   const top=await embed(doc,donor,{left:0,bottom:g.cutY,right:width,top:height}),footer=g.footerGuardTop>.5?await embed(doc,donor,{left:0,bottom:0,right:width,top:g.footerGuardTop}):null,moving=await embed(doc,donor,{left:g.bandLeft,bottom:g.footerGuardTop,right:g.bandRight,top:g.cutY}),left=g.bandLeft>1?await embed(doc,donor,{left:0,bottom:g.footerGuardTop,right:g.bandLeft,top:g.cutY}):null,right=g.bandRight<width-1?await embed(doc,donor,{left:g.bandRight,bottom:g.footerGuardTop,right:width,top:g.cutY}):null;
-  const replacement=doc.insertPage(pageIndex,[width,height]);draw(replacement,top,{x:0,y:g.cutY,width,height:height-g.cutY});draw(replacement,footer,{x:0,y:0,width,height:g.footerGuardTop});draw(replacement,left,{x:0,y:g.footerGuardTop,width:g.bandLeft,height:g.cutY-g.footerGuardTop});draw(replacement,right,{x:g.bandRight,y:g.footerGuardTop,width:width-g.bandRight,height:g.cutY-g.footerGuardTop});draw(replacement,moving,{x:g.bandLeft,y:g.footerGuardTop+g.shiftY,width:g.bandWidth,height:g.cutY-g.footerGuardTop});preserveLinks(doc,replacement,annotations,links.links,g.shiftY);doc.removePage(pageIndex+1);
+  const replacement=doc.insertPage(pageIndex,[width,height]);draw(replacement,top,{x:0,y:g.cutY,width,height:height-g.cutY});draw(replacement,footer,{x:0,y:0,width,height:g.footerGuardTop});draw(replacement,left,{x:0,y:g.footerGuardTop,width:g.bandLeft,height:g.cutY-g.footerGuardTop});draw(replacement,right,{x:g.bandRight,y:g.footerGuardTop,width:width-g.bandRight,height:g.cutY-g.footerGuardTop});draw(replacement,moving,{x:g.bandLeft,y:g.footerGuardTop+g.shiftY,width:g.bandWidth,height:g.cutY-g.footerGuardTop});preserveLinks(doc,replacement,annotations,links.links,g.shiftY);doc.removePage(pageIndex+1);retargetPageReferences(doc,donor.ref,replacement.ref);
   return {applied:true,metric:{transactionId:tx.id,pageIndex,sequenceIndex,direction:'UP',mode:'SAME_PAGE_UPWARD_COMPACTION',cutY:g.cutY,shiftY:g.shiftY,linePitch:g.pitch,delta:0,footerGuardTop:g.footerGuardTop,bandLeft:g.bandLeft,bandRight:g.bandRight,bandWidth:g.bandWidth,preservedLinkCount:annotations.links.length,vectorBoundarySnap:!!vectors.boundarySnap,cutSnapDelta:Number(vectors.snapDelta)||0,cascadedPageCount:0,appendedPageCount:0,overflowPageCount:0}};
 }
 function checks(txs){return (txs||[]).map(tx=>tx?.kind==='INSERT_TEXT'?{kind:'insert',pageIndex:Number(tx.pageIndex),newText:String(tx.replacementUnicode||'').replace(/\n/g,' '),oldText:''}:{kind:'replace',pageIndex:Number(tx.pageIndex),newText:String(tx?.replacementUnicode||'').replace(/\n/g,' '),oldText:String(tx?.originalUnicode||'').replace(/\n/g,' ')}).filter(x=>Number.isInteger(x.pageIndex)&&x.pageIndex>=0);}

@@ -1,5 +1,5 @@
 import {mapFlowRectangle} from '../export/flow-map.js';
-import {PDFName,PDFArray,PDFDict,PDFRef,PDFRawStream,decodePDFRawStream,PDFDocument} from './pdf-lib.js';
+import {PDFName,PDFArray,PDFDict,PDFRef,PDFRawStream,decodePDFRawStream,PDFDocument} from './pdf-lib.js?release=2026-11-29-pdf-integrity';
 
 const name=key=>PDFName.of(key);
 export function inspectFormWidgets(doc){

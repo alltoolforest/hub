@@ -1,8 +1,9 @@
+import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity';
 import {validateGraphicsFlow} from './graphics-flow-guard.js?release=2026-11-03-upward-flow';
-import { PDFName } from '../core/pdf-lib.js';
-import { cascadeOverflowIntoExistingPages,snapLiveBoundary } from './cascade-page-flow.js?release=2026-11-03-upward-flow';
+import { PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity';
+import { cascadeOverflowIntoExistingPages,snapLiveBoundary } from './cascade-page-flow.js?release=2026-11-29-pdf-integrity';
 import { loadPdfjs } from '../rendering/pdfjs.js';
-import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js';
+import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity';
 
 function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
 
@@ -307,17 +308,17 @@ export async function applyVerticalRegionReflow(doc,tx,layout,{preview=false,seq
     drawSlice(replacement,visibleMovableSlice,{x:bandLeft,y:overflowBoundary-delta,width:bandWidth,height:sliceHeight});
   }
   preserveAndMoveLinks(doc,replacement,annotationInfo,linkSafety.links,delta);
-  doc.removePage(pageIndex+1);
+  doc.removePage(pageIndex+1);retargetPageReferences(doc,donorPage.ref,replacement.ref);
 
-  const appendedPageCount=Number(cascadeInfo.appendedPageCount)||0;
+  const appendedPageCount=Number(cascadeInfo.appendedPageCount)||0,insertedPageCount=Number(cascadeInfo.insertedPageCount)||0;
   const cascadedPageCount=Number(cascadeInfo.cascadedPageCount)||0;
   return {
     applied:true,
-    overflowPageCount:0,
+    overflowPageCount:insertedPageCount,
     metric:{
       transactionId:tx.id,pageIndex,sequenceIndex,cutY,delta,flowTopY,contentBottomY,overflowBoundary,
       flowSlices:[{sourcePageIndex:pageIndex,destinationPageIndex:pageIndex,left:bandLeft,right:bandRight,bottom:overflowBoundary,top:cutY,dy:-delta},...(cascadeInfo.flowSlices||[])],
-      overflowPageCount:0,appendedPageCount,cascadedPageCount,overflowedBlockIds,overflowedLineIds,preservedLinkCount:annotationInfo.links.length,
+      overflowPageCount:insertedPageCount,insertedPageCount,appendedPageCount,cascadedPageCount,overflowedBlockIds,overflowedLineIds,preservedLinkCount:annotationInfo.links.length,
       bandLeft,bandRight,bandWidth,footerGuardTop,footerGuardEnabled:footerGuard.enabled,
       mode:overflowNeeded?'CASCADE_EXISTING_PAGES':(plan.mode||'VERTICAL_CONTENT_BAND_REFLOW'),
     },

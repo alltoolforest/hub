@@ -1,4 +1,4 @@
-import { validateStructure } from './structural-validator.js';
+import { validateStructure } from './structural-validator.js?release=2026-11-29-pdf-integrity';
 import { validateExtraction } from './extraction-validator.js';
 import { validateRenderable } from './render-validator.js';
 

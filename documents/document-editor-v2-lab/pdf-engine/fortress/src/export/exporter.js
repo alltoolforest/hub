@@ -1,11 +1,11 @@
-import { exportEditedPdf as exportEditedPdfCore } from './exporter-core.js?release=2026-11-03-upward-flow';
-import { applyUpwardCompaction } from './upward-compaction-v3.js?release=2026-11-13-layout-deletion';
-import { addDeletionMarkerCompanions } from './list-marker-companions.js';
+import { exportEditedPdf as exportEditedPdfCore } from './exporter-core.js?release=2026-11-29-pdf-integrity';
+import { applyUpwardCompaction } from './upward-compaction-v3.js?release=2026-11-29-pdf-integrity';
+import { addDeletionMarkerCompanions } from './list-marker-companions.js?release=2026-11-29-pdf-integrity';
 import { prepareStructuredVectorTransactions } from './structured-vector-plan.js';
-import { expandStyleAwareInsertTransactions } from './style-aware-insert.js';
-import {PDFDocument} from '../core/pdf-lib.js';
-import {detectDocumentFlags} from '../core/document-model.js';
-import {verifyFormPreservation} from '../core/form-protection.js';
+import { expandStyleAwareInsertTransactions } from './style-aware-insert.js?release=2026-11-29-pdf-integrity';
+import {PDFDocument} from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity';
+import {detectDocumentFlags} from '../core/document-model.js?release=2026-11-29-pdf-integrity';
+import {verifyFormPreservation} from '../core/form-protection.js?release=2026-11-29-pdf-integrity';
 
 export async function exportEditedPdf(originalBytes,transactions,options={}){
   const source=await PDFDocument.load(originalBytes.slice(),{updateMetadata:false});

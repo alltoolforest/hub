@@ -1,4 +1,4 @@
-import {importPdfModule} from './module-loader.js?release=2026-11-26-load-recovery';
+import {importPdfModule} from './module-loader.js?release=2026-11-29-pdf-integrity';
 import {createDownloadDelivery} from './download.js?release=2026-11-03-ios-save';
 import {detectFile} from './file-router.js';
 import {readDraft, writeDraft, clearDraft} from './drafts.js';
@@ -106,7 +106,7 @@ async function open(file, draft = null) {
   const detected = await detectFile(file);
   if (draft && detected.format !== draft.format) throw new Error('Recovery file type has changed.');
   const module = detected.engine==='pdf'
-    ? await importPdfModule(new URL('./engines/pdf.js?release=2026-11-26-load-recovery',import.meta.url))
+    ? await importPdfModule(new URL('./engines/pdf.js?release=2026-11-29-pdf-integrity',import.meta.url))
     : await import(`./engines/${detected.engine}.js`);
   const engine = await module.open(file, detected.format, draft?.snapshot);
   let initialSnapshot;

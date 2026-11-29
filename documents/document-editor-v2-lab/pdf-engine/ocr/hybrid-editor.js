@@ -1,12 +1,13 @@
-import {composeMixedExport} from './mixed-export.js';
+import {retargetPageReferences} from '../fortress/src/core/page-identity.js?release=2026-11-29-pdf-integrity';
+import {composeMixedExport} from './mixed-export.js?release=2026-11-29-pdf-integrity';
 import {sourceDigest} from '../fortress/src/workspace/native-draft.js';
 import {validateScanDraft} from './scan-draft.js';
-import { PDFDocument } from '../fortress/src/core/pdf-lib.js';
+import { PDFDocument } from '../fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity';
 import { withPdfDocument } from '../fortress/src/rendering/with-document.js';
-import { createAdvancedPdfTextEngine } from '../fortress/src/main.js?release=2026-11-26-load-recovery';
+import { createAdvancedPdfTextEngine } from '../fortress/src/main.js?release=2026-11-29-pdf-integrity';
 import { createPdfPageClassifier } from './classifier.js';
-import { createScannedPdfEditor } from './scan-editor.js?v=20261004-scan-geometry';
-import { DEFAULT_LIMITS } from '../fortress/src/core/pdf-loader.js';
+import { createScannedPdfEditor } from './scan-editor.js?v=20261004-scan-geometry&release=2026-11-29-pdf-integrity';
+import { DEFAULT_LIMITS } from '../fortress/src/core/pdf-loader.js?release=2026-11-29-pdf-integrity';
 
 const OCR_PAGE_CONFIDENCE_MIN=.85;
 const NATIVE_BUSY_RE=/Reading document|Finding editable text|Applying edit|Adding text|Updating added text|Validating edited PDF/i;
@@ -43,9 +44,10 @@ async function replacePageFromSinglePagePdf(doc,pageIndex,pageBytes){
   const one=await PDFDocument.load(pageBytes.slice(),{ignoreEncryption:true,updateMetadata:false});
   if(one.getPageCount()!==1)throw Object.assign(new Error('OCR page snapshot is not a single-page PDF.'),{code:'HYBRID_OCR_PAGE_INVALID'});
   if(pageIndex<0||pageIndex>=doc.getPageCount())throw Object.assign(new Error('OCR target page no longer exists in the final document.'),{code:'HYBRID_PAGE_INDEX_CHANGED'});
+  const previous=doc.getPage(pageIndex);
   const [replacement]=await doc.copyPages(one,[0]);
   doc.insertPage(pageIndex,replacement);
-  doc.removePage(pageIndex+1);
+  doc.removePage(pageIndex+1);retargetPageReferences(doc,previous.ref,replacement.ref);
 }
 
 async function verifyHybridPdf(bytes,{expectedPages,touchedPages=[]}={}){

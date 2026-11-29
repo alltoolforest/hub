@@ -1,9 +1,10 @@
+import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity';
 import {rasterFlowProfile} from '../layout/raster-flow.js';
-import {attachFlowAnnotations} from './annotation-flow.js';
+import {attachFlowAnnotations} from './annotation-flow.js?release=2026-11-29-pdf-integrity';
 import {validateGraphicsFlow,collectGraphicsBounds} from './graphics-flow-guard.js?release=2026-11-03-upward-flow';
 import {loadPdfjs} from '../rendering/pdfjs.js';
-import { PDFName } from '../core/pdf-lib.js';
-import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js';
+import { PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity';
+import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity';
 import { normalizeKeepGroups, snapBoundaryToKeepGroup, partitionKeepGroups, placeIncomingKeepGroups } from '../layout/section-pagination.js';
 
 const ANN0TS=PDFName.of('Annots');
@@ -208,7 +209,7 @@ async function rebuildFollowingPage(doc,pageIndex,geometry,incoming,{allowSemant
   preserveLinks(doc,replacement,linkInfo,classified.links,shift);
   attachFlowAnnotations(doc,replacement,incoming.annotations,g.bodyTopY-incoming.top);
   flowSlices.push({sourcePageIndex:pageIndex,destinationPageIndex:pageIndex,left:g.bandLeft,right:g.bandRight,bottom:outgoingBoundary,top:g.bodyTopY,dy:-shift,rasterFlow:g.rasterFlow},{sourcePageIndex:incoming.sourcePageIndex,destinationPageIndex:pageIndex,left:incoming.left,right:incoming.right,bottom:incoming.bottom,top:incoming.top,dy:g.bodyTopY-incoming.top,rasterFlow:!!incoming.rasterFlow});
-  doc.removePage(pageIndex+1);
+  doc.removePage(pageIndex+1);retargetPageReferences(doc,donorPage.ref,replacement.ref);
 
   const nextBottom=overflowNeeded?g.footerTop+g.safetyGap:Math.max(g.footerTop+g.safetyGap,g.textBottomY-shift);
   const partitioned=partitionKeepGroups(g.keepGroups,{outgoingBoundary,footerTop:g.footerTop,bodyTop:g.bodyTopY,shift});
@@ -222,7 +223,8 @@ async function rebuildFollowingPage(doc,pageIndex,geometry,incoming,{allowSemant
   return {ok:true,done:false,shift,overflow:true,outgoing,semanticSnap};
 }
 
-async function appendCarryPages(doc,incoming,{width,height,topMargin,bottomMargin,flowSlices=[]}){
+async function appendCarryPages(doc,incoming,{width,height,topMargin,bottomMargin,flowSlices=[],insertAt=doc.getPageCount()}){
+  const shifted=doc.getPages().map((page,index)=>({index,...page.getSize()})).filter(page=>page.index>=insertAt);
   const usable=Math.max(40,height-topMargin-bottomMargin);
   let bottom=incoming.bottom,top=incoming.top,count=0;
   while(top>bottom+.5){
@@ -231,7 +233,7 @@ async function appendCarryPages(doc,incoming,{width,height,topMargin,bottomMargi
     const graphicsBytes=incoming.inspectionBytes||new Uint8Array(await owner.save({useObjectStreams:false,updateFieldAppearances:false}));
     const graphicsSafety=await validateGraphicsFlow(graphicsBytes,index,{bandLeft:incoming.left,bandRight:incoming.right,boundaries:[sliceBottom,top],rasterFlow:incoming.rasterFlow});if(!graphicsSafety.ok)throw new Error(graphicsSafety.reason);
     const embedded=await embedSlice(doc,incoming.donorPage,{left:incoming.left,bottom:sliceBottom,right:incoming.right,top});
-    const destinationPageIndex=doc.getPageCount(),page=doc.addPage([width,height]);
+    const destinationPageIndex=insertAt+count,page=doc.insertPage(destinationPageIndex,[width,height]);
     flowSlices.push({sourcePageIndex:incoming.sourcePageIndex,destinationPageIndex,left:incoming.left,right:incoming.right,bottom:sliceBottom,top,dy:height-topMargin-top,rasterFlow:!!incoming.rasterFlow});
     const owned=(incoming.annotations||[]).filter(a=>a.bounds.bottom>=sliceBottom-.01&&a.bounds.top<=top+.01);if((incoming.annotations||[]).some(a=>a.bounds.bottom<sliceBottom&&a.bounds.top>sliceBottom))throw new Error('Annotation crosses a continuation-page cut.');attachFlowAnnotations(doc,page,owned,height-topMargin-top);
     const h=top-sliceBottom;
@@ -239,12 +241,14 @@ async function appendCarryPages(doc,incoming,{width,height,topMargin,bottomMargi
     count++;top=sliceBottom;
     if(count>16)throw Object.assign(new Error('Cascade would create too many pages.'),{code:'CASCADE_PAGE_LIMIT'});
   }
+  for(const page of shifted)flowSlices.push({sourcePageIndex:page.index,destinationPageIndex:page.index+count,left:0,right:page.width,bottom:0,top:page.height,dy:0});
   return count;
 }
 
 function cascadePreflight(doc,{sourcePageIndex,plan,overflowBottom,overflowTop,bandLeft,bandRight}){
   if(!(overflowTop>overflowBottom))return {ok:false,reason:'NO_CASCADE_OVERFLOW'};
-  const pages=Array.isArray(plan?.cascadePages)?plan.cascadePages:[];
+  const pages=[];let expected=sourcePageIndex+1;
+  for(const raw of Array.isArray(plan?.cascadePages)?plan.cascadePages:[]){if(Number(raw.pageIndex)!==expected)break;pages.push(raw);expected++;}
   const incomingProbe={height:overflowTop-overflowBottom,left:bandLeft,right:bandRight};
   let preflight=preflightCascade(doc,{sourcePageIndex,pages,incoming:incomingProbe,allowSemantic:true});
   if(!preflight.ok){
@@ -279,8 +283,10 @@ export async function cascadeOverflowIntoExistingPages(doc,{sourcePageIndex,plan
     incoming=result.outgoing;
   }
 
-  const lastGeometry=pages.at(-1)||{};
-  const appendedPageCount=await appendCarryPages(doc,incoming,{width,height,topMargin:Math.max(16,Number(lastGeometry.topMargin)||Number(plan?.topMargin)||28),bottomMargin:Math.max(8,Number(lastGeometry.bottomMargin)||Number(plan?.bottomMargin)||12),flowSlices});
+  const lastGeometry=pages.at(-1)||{},insertAt=cascadedPageCount?Number(pages[cascadedPageCount-1].pageIndex)+1:sourcePageIndex+1;
+  const beforeCount=doc.getPageCount();
+  const count=await appendCarryPages(doc,incoming,{width,height,topMargin:Math.max(16,Number(lastGeometry.topMargin)||Number(plan?.topMargin)||28),bottomMargin:Math.max(8,Number(lastGeometry.bottomMargin)||Number(plan?.bottomMargin)||12),flowSlices,insertAt});
   if(incoming.owner)try{await incoming.owner.destroy?.();}catch{}
-  return {applied:true,reason:'CASCADE_APPENDED_AFTER_EXISTING_PAGES',appendedPageCount,cascadedPageCount,flowSlices};
+  const insertedPageCount=insertAt<beforeCount?count:0,appendedPageCount=insertedPageCount?0:count;
+  return {applied:true,reason:insertedPageCount?'CASCADE_INSERTED_BEFORE_FOLLOWING_PAGES':'CASCADE_APPENDED_AFTER_EXISTING_PAGES',insertedPageCount,appendedPageCount,cascadedPageCount,flowSlices};
 }
