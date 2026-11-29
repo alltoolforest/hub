@@ -1,10 +1,10 @@
-import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity-r3';
+import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity-r4';
 import {mapFlowRectangle} from './flow-map.js';
 import {validateGraphicsFlow} from './graphics-flow-guard.js?release=2026-11-03-upward-flow';
-import { PDFDocument, PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
+import { PDFDocument, PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r4';
 import { loadPdfjs } from '../rendering/pdfjs.js';
-import { validateRoundTrip } from './roundtrip-validator.js?release=2026-11-29-pdf-integrity-r3';
-import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity-r3';
+import { validateRoundTrip } from './roundtrip-validator.js?release=2026-11-29-pdf-integrity-r4';
+import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity-r4';
 
 const ANN0TS=PDFName.of('Annots');
 const SUBTYPE=PDFName.of('Subtype');

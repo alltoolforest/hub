@@ -14,11 +14,11 @@ The supplied eight-page `Document_Editor_Complex_Manual_Test.pdf` exposed defect
 | Removing an isolated heading moved two-column text | Repeated aligned column lanes prevent unsafe upward compaction; the heading is removed while the columns retain their positions. |
 | OCR could be clicked before the scan was ready, and restoring a draft could leave controls disabled | OCR/Add text wait for rendering to finish; draft locks refresh control state on success and failure. Recognition and confidence behavior are unchanged. |
 
-Entry points and affected module imports use release `2026-11-29-pdf-integrity-r3` to avoid mixing cached versions.
+Entry points and affected module imports use release `2026-11-29-pdf-integrity-r4` to avoid mixing cached versions.
 
 ## Local validation
 
-- Document Editor unit suite: **172 passed, zero failed or skipped**, including nine new revision/xref, cell-boundary, page-reference and carry-order tests.
+- Document Editor unit suite: **173 passed, zero failed or skipped**, including ten new revision/xref, cell-boundary, page-reference and carry-order tests.
 - All nine existing PDF/OCR regression scripts passed. The OCR draft regression was additionally extended to assert controls are re-enabled after successful and failed restoration, then passed again.
 - Exact supplied PDF at **1280px and 390px**: **10 supported cases passed at each width; zero failures**, both in reused-session testing and the final fresh-page-per-case run. An eleventh case records the form-filling scope limitation, not a feature pass. Cases cover unchanged export, growth, Enter, deletion/upward flow, column safety, table edits, links/captions, image resizing, OCR correction/searchable export and pagination, with Undo/Redo/recovery where applicable.
 - Independent PyMuPDF/pypdf inspection checks edited exports without repair, expected text order, page/bookmark destinations, fields, links and protected content.
@@ -65,3 +65,11 @@ The frozen compatibility worker imports its own compatibility module before dyna
 A new browser regression blocks both frozen compatibility routes and aborts the first two raw-worker requests. It passed: a retry URL was used, no blocked frozen compatibility route was requested, and editing, validated export, reload and draft recovery retained the changed text. This verifies recovery from those injected transport failures; it is not a guarantee of arbitrary network availability.
 
 R3 local validation includes 172 passing unit tests, all nine PDF/OCR scripts and a clean 39/39 ten-PDF corpus. Final supplied-PDF and public verification results follow when completed. The earlier failed attempts above remain part of the record.
+
+## R4 self-contained worker and execution interruption
+
+R3 public fault injection and all eight other-engine/delivery checks passed; all 36 changed runtime files matched deployed bytes. Its combined exact-PDF runs still encountered aborted worker dependency requests: desktop growth recovery failed and phone opening failed. The partial runs were stopped; they are not counted as clean passes.
+
+R4 generates the worker bootstrap from the unchanged compatibility and bounded-retry helpers, eliminating separate worker requests for either helper. A synchronization unit test guards against generated-code drift. The strengthened browser regression permits the parent compatibility request but blocks subsequent compatibility requests, aborts two raw-worker requests, and verifies editing/export/reload recovery. It passed locally, as did 173 unit tests, all nine PDF/OCR scripts and the ten-PDF corpus process. The final exact-PDF R4 run was interrupted when the execution workspace became unavailable, so it is not counted as completed. The complete exact-PDF runs before this packaging change passed locally at both widths.
+
+The R4 change is preserved in a review branch with a dedicated Ubuntu 24.04 regression workflow. Final CI, deployment and public verification will be recorded when completed. No freeze declaration is justified by the interrupted run.
