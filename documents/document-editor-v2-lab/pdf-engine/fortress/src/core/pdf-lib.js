@@ -1,6 +1,6 @@
 export * from '../../../../../edit-pdf/fortress/vendor/pdf-lib.esm.min.js';
 import {PDFDocument as SharedDocument} from '../../../../../edit-pdf/fortress/vendor/pdf-lib.esm.min.js';
-import {pruneSupersededGenerations,validateClassicXref} from './pdf-revision-context.js?release=2026-11-29-pdf-integrity';
+import {pruneSupersededGenerations,validateClassicXref} from './pdf-revision-context.js?release=2026-11-29-pdf-integrity-r2';
 
 // An instance-only adapter: the frozen product keeps the shared class unchanged.
 export class PDFDocument extends SharedDocument {

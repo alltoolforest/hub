@@ -1,4 +1,4 @@
-import {createUnicodeSearchFonts,drawUnicodeSearchText} from './unicode-search-font.js?release=2026-11-29-pdf-integrity';
+import {createUnicodeSearchFonts,drawUnicodeSearchText} from './unicode-search-font.js?release=2026-11-29-pdf-integrity-r2';
 import {patchPlacement} from './patch-placement.js';
 import {renderAddedText} from './added-text.js';
 // Visible scan pixels remain untouched. The transparent text layer represents

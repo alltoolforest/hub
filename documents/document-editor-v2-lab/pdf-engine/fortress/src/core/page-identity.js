@@ -1,4 +1,4 @@
-import {PDFRef,PDFDict,PDFArray} from './pdf-lib.js?release=2026-11-29-pdf-integrity';
+import {PDFRef,PDFDict,PDFArray} from './pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
 
 // Reconstructed pages get a new object reference. Retarget destinations and
 // structure/widget page references after removing the old page-tree entry;

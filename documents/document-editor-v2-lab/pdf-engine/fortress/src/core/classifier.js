@@ -1,5 +1,5 @@
 import { SupportTier } from './classification.js';
-import {formRegionSafe} from './form-protection.js?release=2026-11-29-pdf-integrity';
+import {formRegionSafe} from './form-protection.js?release=2026-11-29-pdf-integrity-r2';
 export function applyDocumentSafety(blocks,flags,{pageIndex}={}){
   if(flags.encrypted)return blocks.map(b=>({...b,tier:SupportTier.LOCKED,confidence:1,reason:'ENCRYPTED_DOCUMENT'}));
   if(flags.signed)return blocks.map(b=>({...b,tier:SupportTier.LOCKED,confidence:1,reason:'DIGITALLY_SIGNED_DOCUMENT'}));

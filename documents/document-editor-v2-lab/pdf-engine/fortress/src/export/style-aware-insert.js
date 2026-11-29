@@ -1,5 +1,5 @@
 import { loadPdfjs } from '../rendering/pdfjs.js';
-import { createStyleMetricLayout } from './style-metric-layout.js?release=2026-11-29-pdf-integrity';
+import { createStyleMetricLayout } from './style-metric-layout.js?release=2026-11-29-pdf-integrity-r2';
 
 const STRUCTURE_WORDS=/\b(experience|education|qualification|certification|project|interest|profile|skills?|summary|objective|employment|career)\b/i;
 const BULLET_RE=/^\s*([•●▪◦\-*])\s+(.+)$/u;

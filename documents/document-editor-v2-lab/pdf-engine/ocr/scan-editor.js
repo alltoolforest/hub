@@ -1,10 +1,10 @@
-import {addSearchableText} from './searchable-text.js?release=2026-11-29-pdf-integrity';
+import {addSearchableText} from './searchable-text.js?release=2026-11-29-pdf-integrity-r2';
 import {withPdfDocument} from '../fortress/src/rendering/with-document.js';
 import {sourceDigest} from '../fortress/src/workspace/native-draft.js';
 import {scanPageDraft,validateScanDraft} from './scan-draft.js';
 import { renderAddedText } from './added-text.js';
 import { patchPlacement } from './patch-placement.js';
-import { PDFDocument,degrees } from '../fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity';
+import { PDFDocument,degrees } from '../fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
 import { loadPdfjs } from '../fortress/src/rendering/pdfjs.js';
 import { TesseractOcrProvider } from './tesseract-provider.js';
 import { assessFlatBackground,estimateTextColor,reconstructBackground } from './background-safety.js';

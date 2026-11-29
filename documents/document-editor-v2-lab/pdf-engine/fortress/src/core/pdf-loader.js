@@ -1,4 +1,4 @@
-import { PDFDocument } from './pdf-lib.js?release=2026-11-29-pdf-integrity';
+import { PDFDocument } from './pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
 
 export const DEFAULT_LIMITS = Object.freeze({
   maxBytes: 60 * 1024 * 1024,

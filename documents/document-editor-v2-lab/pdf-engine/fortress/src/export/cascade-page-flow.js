@@ -1,10 +1,10 @@
-import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity';
+import {retargetPageReferences} from '../core/page-identity.js?release=2026-11-29-pdf-integrity-r2';
 import {rasterFlowProfile} from '../layout/raster-flow.js';
-import {attachFlowAnnotations} from './annotation-flow.js?release=2026-11-29-pdf-integrity';
+import {attachFlowAnnotations} from './annotation-flow.js?release=2026-11-29-pdf-integrity-r2';
 import {validateGraphicsFlow,collectGraphicsBounds} from './graphics-flow-guard.js?release=2026-11-03-upward-flow';
 import {loadPdfjs} from '../rendering/pdfjs.js';
-import { PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity';
-import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity';
+import { PDFName } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r2';
+import { embedExtractionCleanPageSlice } from './embedded-slice-sanitizer.js?release=2026-11-29-pdf-integrity-r2';
 import { normalizeKeepGroups, snapBoundaryToKeepGroup, partitionKeepGroups, placeIncomingKeepGroups } from '../layout/section-pagination.js';
 
 const ANN0TS=PDFName.of('Annots');
@@ -159,7 +159,7 @@ function preflightCascade(doc,{sourcePageIndex,pages,incoming,allowSemantic=true
     const targetIndex=Number(raw.pageIndex);
     if(!Number.isInteger(targetIndex)||targetIndex<=sourcePageIndex||targetIndex>=doc.getPageCount())continue;
     const check=preflightFollowingPage(doc,targetIndex,raw,simulation,{allowSemantic});
-    if(!check.ok)return {ok:false,reason:check.reason};
+    if(!check.ok)return {ok:false,reason:check.reason,targets};
     targets.push({raw,targetIndex,check});
     if(!check.overflowNeeded)return {ok:true,targets,absorbed:true,allowSemantic};
     simulation={...check.nextIncoming};
@@ -180,15 +180,15 @@ export async function snapLiveBoundary(doc,pageIndex,boundary,{floor,ceiling,lef
 async function rebuildFollowingPage(doc,pageIndex,geometry,incoming,{allowSemantic=true,flowSlices=[]}={}){
   const live=doc.getPage(pageIndex);
   const check=preflightFollowingPage(doc,pageIndex,geometry,{height:incoming.top-incoming.bottom,left:incoming.left,right:incoming.right},{allowSemantic});
-  if(!check.ok)return check;
+  if(!check.ok)return {...check,unchanged:true};
   const {g,shift,overflowNeeded,semanticSnap}=check;let outgoingBoundary=check.outgoingBoundary;if(overflowNeeded)outgoingBoundary=await snapLiveBoundary(doc,pageIndex,outgoingBoundary,{floor:g.footerTop,ceiling:g.bodyTopY,left:g.bandLeft,right:g.bandRight,rasterFlow:g.rasterFlow,keepGroups:g.keepGroups});
   const linkInfo=inspectLinks(doc,live);
-  if(!linkInfo.ok)return linkInfo;
+  if(!linkInfo.ok)return {...linkInfo,unchanged:true};
   const classified=classifyLinks(linkInfo,{bandLeft:g.bandLeft,bandRight:g.bandRight,bodyTopY:g.bodyTopY,footerTop:g.footerTop,shift,outgoingBoundary});
-  if(!classified.ok)return classified;
+  if(!classified.ok)return {...classified,unchanged:true};
   const inspectionBytes=new Uint8Array(await doc.save({useObjectStreams:false,updateFieldAppearances:false}));
   const graphicsSafety=await validateGraphicsFlow(inspectionBytes,pageIndex,{bandLeft:g.bandLeft,bandRight:g.bandRight,boundaries:[g.bodyTopY,outgoingBoundary,g.footerTop],rasterFlow:g.rasterFlow});
-  if(!graphicsSafety.ok)return graphicsSafety;
+  if(!graphicsSafety.ok)return {...graphicsSafety,unchanged:true};
 
   const {donorDoc,donorPage}=await snapshotPage(doc,pageIndex);
   const topSlice=await embedSlice(doc,donorPage,{left:0,bottom:g.bodyTopY,right:g.width,top:g.height});
@@ -255,7 +255,7 @@ function cascadePreflight(doc,{sourcePageIndex,plan,overflowBottom,overflowTop,b
     // Section grouping is an enhancement, never a reason to reject a cascade
     // that the proven line-level engine could already perform safely.
     const baseline=preflightCascade(doc,{sourcePageIndex,pages,incoming:incomingProbe,allowSemantic:false});
-    if(!baseline.ok)return baseline;
+    if(!baseline.ok)return {ok:true,allowSemantic:false,pages:(baseline.targets||[]).map(target=>target.raw)};
     preflight=baseline;
   }
   return {...preflight,pages};
@@ -276,14 +276,16 @@ export async function cascadeOverflowIntoExistingPages(doc,{sourcePageIndex,plan
   for(const raw of pages){
     const targetIndex=Number(raw.pageIndex);if(!Number.isInteger(targetIndex)||targetIndex<=sourcePageIndex||targetIndex>=doc.getPageCount())continue;const target={raw,targetIndex};
     const result=await rebuildFollowingPage(doc,target.targetIndex,target.raw,incoming,{allowSemantic:preflight.allowSemantic!==false,flowSlices});
-    if(!result.ok)return {applied:false,reason:result.reason,appendedPageCount:0,cascadedPageCount};
+    // A receiving page that failed its pre-mutation checks stays intact.
+    // Insert the remaining carry before it instead of rejecting safe source flow.
+    if(!result.ok){if(result.unchanged)break;return {applied:false,reason:result.reason,appendedPageCount:0,cascadedPageCount};}
     cascadedPageCount++;
     if(result.done){if(incoming.owner)try{await incoming.owner.destroy?.();}catch{}return {applied:true,reason:'CASCADE_ABSORBED_BY_EXISTING_PAGE',appendedPageCount:0,cascadedPageCount,flowSlices};}
     if(incoming.owner)try{await incoming.owner.destroy?.();}catch{}
     incoming=result.outgoing;
   }
 
-  const lastGeometry=pages.at(-1)||{},insertAt=cascadedPageCount?Number(pages[cascadedPageCount-1].pageIndex)+1:sourcePageIndex+1;
+  const lastGeometry=cascadedPageCount?pages[cascadedPageCount-1]:{},insertAt=cascadedPageCount?Number(pages[cascadedPageCount-1].pageIndex)+1:sourcePageIndex+1;
   const beforeCount=doc.getPageCount();
   const count=await appendCarryPages(doc,incoming,{width,height,topMargin:Math.max(16,Number(lastGeometry.topMargin)||Number(plan?.topMargin)||28),bottomMargin:Math.max(8,Number(lastGeometry.bottomMargin)||Number(plan?.bottomMargin)||12),flowSlices,insertAt});
   if(incoming.owner)try{await incoming.owner.destroy?.();}catch{}
