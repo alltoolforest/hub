@@ -73,3 +73,9 @@ R3 public fault injection and all eight other-engine/delivery checks passed; all
 R4 generates the worker bootstrap from the unchanged compatibility and bounded-retry helpers, eliminating separate worker requests for either helper. A synchronization unit test guards against generated-code drift. The strengthened browser regression permits the parent compatibility request but blocks subsequent compatibility requests, aborts two raw-worker requests, and verifies editing/export/reload recovery. It passed locally, as did 173 unit tests, all nine PDF/OCR scripts and the ten-PDF corpus process. The final exact-PDF R4 run was interrupted when the execution workspace became unavailable, so it is not counted as completed. The complete exact-PDF runs before this packaging change passed locally at both widths.
 
 The R4 change is preserved in a review branch with a dedicated Ubuntu 24.04 regression workflow. Final CI, deployment and public verification will be recorded when completed. No freeze declaration is justified by the interrupted run.
+
+## CI log audit correction
+
+The first candidate workflow's green status masked two script failures because its default shell did not propagate pipeline exit codes through `tee`. The geometry script lacked NumPy; the style script lacked the Nimbus Sans font package. The actual unit log recorded 173 passes and zero failures, and the corpus recorded 39 passes and zero failures; those results stand. The initial workflow status is not evidence that all nine scripts passed in CI.
+
+The corrected workflow explicitly uses Bash with pipeline failure propagation and installs the missing pinned NumPy dependency and URW fonts. Product assertions and runtime files are unchanged by this correction. Final verification uses the corrected run rather than the earlier green badge.
