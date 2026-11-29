@@ -1,7 +1,7 @@
-import { PDFName, PDFDict, PDFArray, PDFRawStream, PDFRef, decodePDFRawStream } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
+import { PDFName, PDFDict, PDFArray, PDFRawStream, PDFRef, decodePDFRawStream } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r4';
 import { parseContentStream } from '../parser/content-stream-parser.js';
 import { interpretTextRuns } from '../text/text-state.js';
-import { inspectFontResourceFromResources } from '../fonts/font-inspector.js?release=2026-11-29-pdf-integrity-r3';
+import { inspectFontResourceFromResources } from '../fonts/font-inspector.js?release=2026-11-29-pdf-integrity-r4';
 import { rewriteByteRanges } from '../mutation/content-stream-editor.js';
 import { IDENTITY, multiply, applyToPoint, invert } from '../utils/matrices.js';
 

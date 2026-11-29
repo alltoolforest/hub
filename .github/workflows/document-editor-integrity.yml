@@ -1,0 +1,113 @@
+name: Document Editor PDF integrity and engine preservation
+
+on:
+  push:
+    branches: [main, fix/document-editor-worker-bootstrap-20261129]
+    paths:
+      - 'assets/js/document-editor-v2/**'
+      - 'documents/document-editor-v2-lab/**'
+      - 'documents/document-editor/**'
+      - 'tests/document-editor*'
+      - 'tests/generate-document-editor*'
+      - '.github/workflows/document-editor-integrity.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: document-editor-integrity
+  cancel-in-progress: false
+
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned test-only dependencies
+        run: |
+          mkdir -p qa-deps qa-results
+          printf '{"private":true}\n' > qa-deps/package.json
+          npm install --prefix qa-deps --save-exact --no-audit --no-fund --ignore-scripts docx@9.7.1 dompurify@3.4.15 exceljs@4.4.0 jsdom@27.4.0 mammoth@1.12.3 papaparse@5.5.3 pdf-lib@1.17.1 pdfjs-dist@6.3.289 tesseract.js@7.0.0 jszip@3.10.1 @napi-rs/canvas@0.1.80 playwright@1.56.1
+          if [ ! -e hybrid-build/node_modules ]; then ln -s "$PWD/qa-deps/node_modules" hybrid-build/node_modules; fi
+          ./qa-deps/node_modules/.bin/playwright install --with-deps chromium
+          sudo apt-get install -y fonts-dejavu-core
+          python3 -m pip install reportlab==4.4.4 Pillow==11.3.0 pypdf==6.1.1 cryptography==46.0.2 PyMuPDF==1.26.4
+          node -e "const {chromium}=require('./qa-deps/node_modules/playwright');console.log('CHROMIUM_PATH='+chromium.executablePath())" >> "$GITHUB_ENV"
+          printf 'PLAYWRIGHT_MODULE=%s/qa-deps/node_modules/playwright/index.mjs\n' "$PWD" >> "$GITHUB_ENV"
+      - name: Unit and PDF OCR regressions
+        run: |
+          node tests/generate-document-editor-worker.mjs --check
+          node --test tests/document-editor-v2-*.test.mjs | tee qa-results/unit.log
+          for task_script in documents/document-editor-v2-lab/pdf-engine/fortress/tests/*regression.mjs; do
+            node --experimental-vm-modules "$task_script" | tee "qa-results/$(basename "$task_script").log"
+          done
+      - name: Browser regressions against candidate source
+        env:
+          DOCUMENT_EDITOR_URL: http://127.0.0.1:8765/documents/document-editor/
+          RESULT_FILE: candidate.json
+        run: |
+          python3 tests/generate-document-editor-ten-pdfs.py qa-results/pdf-corpus/fixtures
+          python3 -m http.server 8765 --bind 127.0.0.1 >qa-results/server.log 2>&1 &
+          task_server=$!
+          trap 'kill "$task_server" 2>/dev/null' EXIT
+          node tests/document-editor-ten-pdfs-browser.mjs qa-results/pdf-corpus | tee qa-results/corpus.log
+          node tests/document-editor-v2-pdf-worker-browser.mjs | tee qa-results/worker.log
+          node tests/document-editor-v2-public-browser.mjs | tee qa-results/other-engines.log
+          AUDIT_WIDTH=390 IOS_SAVE_TEST=1 node tests/document-editor-v2-public-browser.mjs | tee qa-results/delivery.log
+          node tests/document-editor-v2-pdf-replace-browser.mjs | tee qa-results/replacement.log
+          node tests/document-editor-v2-zoom-slider-browser.mjs | tee qa-results/zoom.log
+          node tests/document-editor-v2-paragraph-fragments-browser.mjs | tee qa-results/word-paragraphs.log
+          node tests/document-editor-v2-table-fragments-browser.mjs | tee qa-results/word-tables.log
+          node tests/document-editor-v2-mixed-flow-browser.mjs | tee qa-results/mixed-flow.log
+      - name: Verify deployed bytes and public workflows after merge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          export DOCUMENT_EDITOR_URL="https://alltoolforest.github.io/hub/documents/document-editor/?qa=$GITHUB_SHA"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs/promises';
+          import assert from 'node:assert/strict';
+          const live='https://alltoolforest.github.io/hub/';
+          const expected=await fs.readFile('documents/document-editor/index.html','utf8');
+          const release=/name="document-editor-release" content="([^"]+)"/.exec(expected)[1];
+          for(let attempt=0;attempt<60;attempt++){
+            const response=await fetch(process.env.DOCUMENT_EDITOR_URL,{cache:'no-store'});
+            if(response.ok&&(await response.text()).includes('content="'+release+'"'))break;
+            if(attempt===59)throw new Error('GitHub Pages did not expose the expected release');
+            await new Promise(resolve=>setTimeout(resolve,3000));
+          }
+          const paths=['documents/document-editor/index.html'];
+          async function walk(folder){
+            for(const entry of await fs.readdir(folder,{withFileTypes:true})){
+              const path=folder+'/'+entry.name;
+              if(entry.isDirectory())await walk(path);
+              else if(/\.(?:js|mjs)$/.test(path))paths.push(path);
+            }
+          }
+          for(const folder of ['assets/js/document-editor-v2','documents/document-editor-v2-lab/pdf-engine/fortress/src','documents/document-editor-v2-lab/pdf-engine/ocr'])await walk(folder);
+          for(let i=0;i<paths.length;i+=6)await Promise.all(paths.slice(i,i+6).map(async path=>{
+            const response=await fetch(live+path+'?qa='+process.env.GITHUB_SHA,{cache:'no-store'});
+            assert.equal(response.status,200,path);
+            assert.deepEqual(Buffer.from(await response.arrayBuffer()),await fs.readFile(path),path);
+          }));
+          console.log('PASS deployed runtime bytes',paths.length,release);
+          await fs.writeFile('qa-results/deployment.json',JSON.stringify({release,files:paths.length,sha:process.env.GITHUB_SHA},null,2));
+          NODE
+          RESULT_FILE=public.json node tests/document-editor-ten-pdfs-browser.mjs qa-results/pdf-corpus | tee qa-results/public-corpus.log
+          node tests/document-editor-v2-public-browser.mjs | tee qa-results/public-other-engines.log
+          AUDIT_WIDTH=390 IOS_SAVE_TEST=1 node tests/document-editor-v2-public-browser.mjs | tee qa-results/public-delivery.log
+          node tests/document-editor-v2-pdf-worker-browser.mjs | tee qa-results/public-worker.log
+      - name: Retain synthetic regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: document-editor-integrity
+          path: qa-results
+          retention-days: 14

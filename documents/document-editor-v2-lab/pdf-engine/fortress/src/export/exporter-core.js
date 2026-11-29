@@ -1,14 +1,14 @@
-import {verifiedCellWidths} from '../editing/table-cell-space.js?release=2026-11-29-pdf-integrity-r3';
+import {verifiedCellWidths} from '../editing/table-cell-space.js?release=2026-11-29-pdf-integrity-r4';
 import {paginateInsertedLayout,insertContinuationPages} from './paragraph-pagination.js';
-import { PDFDocument, StandardFonts, degrees, rgb } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
-import { getPageContentStreams, replacePageContentStream, getPageFormXObjectStream, replacePageFormXObjectStream } from '../core/document-model.js?release=2026-11-29-pdf-integrity-r3';
+import { PDFDocument, StandardFonts, degrees, rgb } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r4';
+import { getPageContentStreams, replacePageContentStream, getPageFormXObjectStream, replacePageFormXObjectStream } from '../core/document-model.js?release=2026-11-29-pdf-integrity-r4';
 import { rewriteByteRanges } from '../mutation/content-stream-editor.js';
 import { buildReplacementForSourceLine, buildNeutralizerForSourceRun } from '../mutation/text-operator-rewriter.js';
-import { validateReplacementLayout } from '../editing/collision-detector.js?release=2026-11-29-pdf-integrity-r3';
-import { validateRoundTrip } from './roundtrip-validator.js?release=2026-11-29-pdf-integrity-r3';
-import { applyVerticalRegionReflow } from './page-reflow.js?release=2026-11-29-pdf-integrity-r3';
-import {detectDocumentFlags} from '../core/document-model.js?release=2026-11-29-pdf-integrity-r3';
-import {formRegionSafe} from '../core/form-protection.js?release=2026-11-29-pdf-integrity-r3';
+import { validateReplacementLayout } from '../editing/collision-detector.js?release=2026-11-29-pdf-integrity-r4';
+import { validateRoundTrip } from './roundtrip-validator.js?release=2026-11-29-pdf-integrity-r4';
+import { applyVerticalRegionReflow } from './page-reflow.js?release=2026-11-29-pdf-integrity-r4';
+import {detectDocumentFlags} from '../core/document-model.js?release=2026-11-29-pdf-integrity-r4';
+import {formRegionSafe} from '../core/form-protection.js?release=2026-11-29-pdf-integrity-r4';
 
 function guardFormRegion(doc,pageIndex,bounds){
   if(!formRegionSafe(detectDocumentFlags(doc),pageIndex,bounds))throw Object.assign(new Error('This edit overlaps a protected PDF form field or an unverified form area.'),{code:'PDF_FORM_REGION_PROTECTED'});

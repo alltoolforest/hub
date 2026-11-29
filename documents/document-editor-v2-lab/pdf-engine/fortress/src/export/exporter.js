@@ -1,11 +1,11 @@
-import { exportEditedPdf as exportEditedPdfCore } from './exporter-core.js?release=2026-11-29-pdf-integrity-r3';
-import { applyUpwardCompaction } from './upward-compaction-v3.js?release=2026-11-29-pdf-integrity-r3';
-import { addDeletionMarkerCompanions } from './list-marker-companions.js?release=2026-11-29-pdf-integrity-r3';
+import { exportEditedPdf as exportEditedPdfCore } from './exporter-core.js?release=2026-11-29-pdf-integrity-r4';
+import { applyUpwardCompaction } from './upward-compaction-v3.js?release=2026-11-29-pdf-integrity-r4';
+import { addDeletionMarkerCompanions } from './list-marker-companions.js?release=2026-11-29-pdf-integrity-r4';
 import { prepareStructuredVectorTransactions } from './structured-vector-plan.js';
-import { expandStyleAwareInsertTransactions } from './style-aware-insert.js?release=2026-11-29-pdf-integrity-r3';
-import {PDFDocument} from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
-import {detectDocumentFlags} from '../core/document-model.js?release=2026-11-29-pdf-integrity-r3';
-import {verifyFormPreservation} from '../core/form-protection.js?release=2026-11-29-pdf-integrity-r3';
+import { expandStyleAwareInsertTransactions } from './style-aware-insert.js?release=2026-11-29-pdf-integrity-r4';
+import {PDFDocument} from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r4';
+import {detectDocumentFlags} from '../core/document-model.js?release=2026-11-29-pdf-integrity-r4';
+import {verifyFormPreservation} from '../core/form-protection.js?release=2026-11-29-pdf-integrity-r4';
 
 export async function exportEditedPdf(originalBytes,transactions,options={}){
   const source=await PDFDocument.load(originalBytes.slice(),{updateMetadata:false});

@@ -1,6 +1,6 @@
-import {retargetPageReferences} from '../fortress/src/core/page-identity.js?release=2026-11-29-pdf-integrity-r3';
-import {PDFDocument} from '../fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
-import {exportEditedPdf} from '../fortress/src/export/exporter.js?release=2026-11-29-pdf-integrity-r3';
+import {retargetPageReferences} from '../fortress/src/core/page-identity.js?release=2026-11-29-pdf-integrity-r4';
+import {PDFDocument} from '../fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r4';
+import {exportEditedPdf} from '../fortress/src/export/exporter.js?release=2026-11-29-pdf-integrity-r4';
 export async function replaceOcrPage(doc,pageIndex,pageBytes){
  const one=await PDFDocument.load(pageBytes.slice(),{ignoreEncryption:true,updateMetadata:false});if(one.getPageCount()!==1)throw new Error('OCR page snapshot is not a single-page PDF.');if(!Number.isInteger(pageIndex)||pageIndex<0||pageIndex>=doc.getPageCount())throw new Error('OCR target page is unavailable.');const original=doc.getPage(pageIndex),candidate=one.getPage(0);if(Math.abs(original.getWidth()-candidate.getWidth())>.01||Math.abs(original.getHeight()-candidate.getHeight())>.01||original.getRotation().angle!==candidate.getRotation().angle)throw new Error('OCR page geometry changed.');const [replacement]=await doc.copyPages(one,[0]);doc.insertPage(pageIndex,replacement);doc.removePage(pageIndex+1);retargetPageReferences(doc,original.ref,replacement.ref);
 }

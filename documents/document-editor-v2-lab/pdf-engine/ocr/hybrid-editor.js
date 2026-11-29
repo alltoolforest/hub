@@ -1,13 +1,13 @@
-import {retargetPageReferences} from '../fortress/src/core/page-identity.js?release=2026-11-29-pdf-integrity-r3';
-import {composeMixedExport} from './mixed-export.js?release=2026-11-29-pdf-integrity-r3';
+import {retargetPageReferences} from '../fortress/src/core/page-identity.js?release=2026-11-29-pdf-integrity-r4';
+import {composeMixedExport} from './mixed-export.js?release=2026-11-29-pdf-integrity-r4';
 import {sourceDigest} from '../fortress/src/workspace/native-draft.js';
 import {validateScanDraft} from './scan-draft.js';
-import { PDFDocument } from '../fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
+import { PDFDocument } from '../fortress/src/core/pdf-lib.js?release=2026-11-29-pdf-integrity-r4';
 import { withPdfDocument } from '../fortress/src/rendering/with-document.js';
-import { createAdvancedPdfTextEngine } from '../fortress/src/main.js?release=2026-11-29-pdf-integrity-r3';
+import { createAdvancedPdfTextEngine } from '../fortress/src/main.js?release=2026-11-29-pdf-integrity-r4';
 import { createPdfPageClassifier } from './classifier.js';
-import { createScannedPdfEditor } from './scan-editor.js?v=20261004-scan-geometry&release=2026-11-29-pdf-integrity-r3';
-import { DEFAULT_LIMITS } from '../fortress/src/core/pdf-loader.js?release=2026-11-29-pdf-integrity-r3';
+import { createScannedPdfEditor } from './scan-editor.js?v=20261004-scan-geometry&release=2026-11-29-pdf-integrity-r4';
+import { DEFAULT_LIMITS } from '../fortress/src/core/pdf-loader.js?release=2026-11-29-pdf-integrity-r4';
 
 const OCR_PAGE_CONFIDENCE_MIN=.85;
 const NATIVE_BUSY_RE=/Reading document|Finding editable text|Applying edit|Adding text|Updating added text|Validating edited PDF/i;

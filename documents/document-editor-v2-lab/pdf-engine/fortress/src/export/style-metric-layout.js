@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r3';
+import { PDFDocument, StandardFonts } from '../core/pdf-lib.js?release=2026-11-29-pdf-integrity-r4';
 
 function standardFontForChoice(family,bold=false,italic=false){
   if(family==='mono'){
